@@ -147,7 +147,7 @@ Ce projet a été développé avec l'aide de Claude Code (Anthropic).
 
 - **Travail personnel** : création des deux projets presque tout le backend et de leur structure, modèle de données initial, choix de PostgreSQL, définition des fonctionnalités et des données, retours sur l'affichage (par exemple le cas du départ à 0).
 - **généré avec l'IA** : calcul de l'évolution, .
-- **généré avec l'IA** : consommation de l'API (service, proxy), **généré avec l'IA** : logique du composant, `entrepreneur.component.html` et `entrepreneur.component.scss`.
+- **généré avec l'IA** :verification quelques err dans la consommation de l'API (service, proxy), **généré avec l'IA** : logique du composant, `entrepreneur.component.html` et `entrepreneur.component.scss`.
 - **README** : générés avec l'IA.
 - **Tableau de bord Angular** : généré avec l'IA (`src/app/dashboard`).
 - **Tableau de bord Power BI** : généré avec l'IA (modèle de données, mesures et mise en page).
