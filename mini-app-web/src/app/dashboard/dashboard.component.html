@@ -1,0 +1,120 @@
+<section aria-label="Tableau de bord">
+  <p class="resume">
+    <strong>{{ enHausse() }} sur {{ series().length }}</strong> en hausse
+    @if (meilleur(); as m) {
+      · Meilleur gain : <strong>{{ m.nom }} (+{{ m.gain | number }} TND)</strong>
+    }
+  </p>
+
+  <div class="filtres" role="group" aria-label="Entrepreneurs affichés">
+    @for (s of series(); track s.id) {
+      <button type="button" [attr.aria-pressed]="s.visible" (click)="basculer(s.id)">
+        <span class="pastille" [style.background]="s.couleur"></span>{{ s.nom }} {{ s.symbole }}
+      </button>
+    }
+  </div>
+  <p class="aide">
+    Cliquez sur un nom pour le masquer ou l'afficher. ▲ hausse, ▼ baisse, ■ stable, ○ montant manquant
+  </p>
+
+  <div class="graphiques">
+    <figure>
+      <figcaption>Chiffre d'affaires par entrepreneur (TND)</figcaption>
+      @if (courbes().length) {
+        <div class="defilement">
+          <div class="zone" (mouseleave)="etapeActive.set(null)">
+            <svg viewBox="0 0 640 300" role="group" aria-label="Courbe du chiffre d'affaires, du départ à la fin">
+              @for (g of graduations(); track g.valeur) {
+                <line class="grille" [attr.x1]="cadre.gauche" [attr.x2]="cadre.droite" [attr.y1]="g.y" [attr.y2]="g.y" />
+                <text text-anchor="end" [attr.x]="cadre.gauche - 8" [attr.y]="g.y + 4">{{ g.valeur | number }}</text>
+              }
+              @for (e of etapes; track e.nom) {
+                <text text-anchor="middle" [attr.x]="e.x" [attr.y]="cadre.bas + 24">{{ e.nom }}</text>
+              }
+              @if (infobulle(); as i) {
+                <line class="repere" [attr.x1]="i.x" [attr.x2]="i.x" [attr.y1]="cadre.haut" [attr.y2]="cadre.bas" />
+              }
+              @for (c of courbes(); track c.id) {
+                @for (s of c.segments; track s.fin.etape) {
+                  <line
+                    class="trait"
+                    [class.incomplet]="s.incomplet"
+                    [attr.stroke]="c.couleur"
+                    [attr.x1]="s.debut.x"
+                    [attr.y1]="s.debut.y"
+                    [attr.x2]="s.fin.x"
+                    [attr.y2]="s.fin.y"
+                  />
+                }
+              }
+              @for (c of courbes(); track c.id) {
+                @for (p of c.points; track p.etape) {
+                  <circle r="5" [attr.cx]="p.x" [attr.cy]="p.y" [attr.fill]="c.couleur" />
+                }
+              }
+              @for (e of etapes; track e.nom; let i = $index) {
+                <rect
+                  class="cible"
+                  tabindex="0"
+                  role="img"
+                  width="150"
+                  [attr.aria-label]="'Valeurs : ' + e.nom"
+                  [attr.aria-describedby]="etapeActive() === i ? 'infobulle-ca' : null"
+                  [attr.x]="e.x - 75"
+                  [attr.y]="cadre.haut"
+                  [attr.height]="cadre.bas - cadre.haut + 32"
+                  (mouseenter)="etapeActive.set(i)"
+                  (click)="etapeActive.set(i)"
+                  (focus)="etapeActive.set(i)"
+                  (blur)="etapeActive.set(null)"
+                />
+              }
+            </svg>
+            @if (infobulle(); as i) {
+              <div id="infobulle-ca" class="infobulle" role="tooltip" [class.a-gauche]="i.aGauche" [style.left.%]="(i.x / 640) * 100">
+                <strong>{{ i.nom }}</strong>
+                @for (l of i.lignes; track l.id) {
+                  <div>
+                    <span><span class="pastille" [style.background]="l.couleur"></span>{{ l.nom }}</span>
+                    <span>{{ (l.valeur | number) ?? '—' }}</span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+        <p class="aide">Pointillés : montant de mi-parcours manquant.</p>
+      } @else {
+        <p>Aucun entrepreneur affiché.</p>
+      }
+    </figure>
+
+    <figure>
+      <figcaption>Qui a gagné du chiffre d'affaires ? (TND)</figcaption>
+      <ul>
+        @for (g of gains(); track g.id) {
+          <li>
+            <span class="nom" [title]="g.nom">{{ g.nom }}</span>
+            <span class="piste">
+              <span
+                class="barre"
+                [class.perte]="g.gain < 0"
+                [style.left.%]="g.debut"
+                [style.width.%]="g.largeur"
+              ></span>
+            </span>
+            <span class="valeur">{{ g.gain > 0 ? '+' : '' }}{{ g.gain | number }}</span>
+          </li>
+        } @empty {
+          <li>Aucun gain à afficher.</li>
+        }
+      </ul>
+      <p class="aide">
+        Vert : gain, rouge : perte, entre le départ et la fin.
+        @if (sansGain()) {
+          Non calculable, montant manquant : {{ sansGain() }}.
+        }
+      </p>
+    </figure>
+  </div>
+</section>

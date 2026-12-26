@@ -1,0 +1,190 @@
+section {
+  margin-bottom: 24px;
+  padding: 16px;
+  border: 1px solid #d5dbe1;
+  border-radius: 8px;
+}
+
+.resume {
+  margin: 0 0 12px;
+}
+
+.aide {
+  margin: 8px 0 0;
+  color: #52606d;
+  font-size: 0.8rem;
+}
+
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button {
+  padding: 4px 10px;
+  border: 1px solid #9aa5b1;
+  border-radius: 16px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  &[aria-pressed='false'] {
+    border-style: dashed;
+    color: #616e7c;
+    text-decoration: line-through;
+
+    .pastille {
+      opacity: 0.3;
+    }
+  }
+}
+
+.pastille {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+
+.graphiques {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  gap: 24px;
+  margin-top: 20px;
+}
+
+figure {
+  min-width: 0;
+  margin: 0;
+}
+
+figcaption {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.defilement {
+  overflow-x: auto;
+}
+
+.zone {
+  position: relative;
+  min-width: 400px;
+}
+
+svg {
+  display: block;
+  width: 100%;
+}
+
+text {
+  fill: #52606d;
+  font-size: 14px;
+}
+
+.grille {
+  stroke: #e4e7eb;
+}
+
+.repere {
+  stroke: #9aa5b1;
+}
+
+.trait {
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.incomplet {
+  stroke-dasharray: 6 6;
+}
+
+circle {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.cible {
+  fill: transparent;
+  outline: none;
+
+  &:focus-visible {
+    stroke: #1d4ed8;
+    stroke-width: 2;
+  }
+}
+
+.infobulle {
+  position: absolute;
+  top: 8px;
+  min-width: 120px;
+  margin-left: 12px;
+  padding: 8px 10px;
+  border: 1px solid #d5dbe1;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
+  font-size: 0.8rem;
+  pointer-events: none;
+
+  &.a-gauche {
+    margin-left: -12px;
+    transform: translateX(-100%);
+  }
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.nom {
+  flex: 0 0 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.piste {
+  position: relative;
+  flex: 1;
+  height: 18px;
+}
+
+.barre {
+  position: absolute;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: #008a17;
+
+  &.perte {
+    border-radius: 4px 0 0 4px;
+    background: #c62f30;
+  }
+}
+
+.valeur {
+  flex: 0 0 64px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

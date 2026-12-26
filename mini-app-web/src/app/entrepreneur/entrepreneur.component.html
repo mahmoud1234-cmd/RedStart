@@ -1,0 +1,123 @@
+<div class="page">
+  <aside>
+    <p class="marque">Suivi du chiffre d'affaires</p>
+    <nav aria-label="Sections">
+      @for (s of sections; track s.id) {
+        <a
+          [routerLink]="['/', s.id]"
+          [class.active]="s.id === active().id"
+          [attr.aria-current]="s.id === active().id ? 'page' : null"
+          (click)="openSection(s.id)"
+        >{{ s.libelle }}</a>
+      }
+    </nav>
+  </aside>
+
+  <main>
+    <h1>{{ titre() }}</h1>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">
+        {{ message }}
+        <button type="button" (click)="load()">Recharger</button>
+      </p>
+    }
+
+    @switch (active().id) {
+      @case ('groupe') {
+        @if (groupe(); as g) {
+          <section class="groupe" aria-label="Évolution du groupe">
+            <div>
+              <span>Évolution du groupe</span>
+              <strong [class.hausse]="(g.evolution ?? 0) > 0" [class.baisse]="(g.evolution ?? 0) < 0">
+                {{ g.evolution === null ? '—' : (g.evolution | number: '1.0-2') + ' %' }}
+              </strong>
+            </div>
+            <div><span>CA total au démarrage</span><strong>{{ g.totalDepart | number }}</strong></div>
+            <div><span>CA total à la fin</span><strong>{{ g.totalFinDeParcours | number }}</strong></div>
+            <div><span>Entrepreneurs pris en compte</span><strong>{{ g.nombreEntrepreneurs }}</strong></div>
+          </section>
+        } @else if (loading()) {
+          <p>Chargement…</p>
+        }
+      }
+      @case ('tableau-de-bord') {
+        @if (entrepreneurs().length) {
+          <app-dashboard [entrepreneurs]="entrepreneurs()" />
+        } @else {
+          <p>{{ loading() ? 'Chargement…' : 'Aucun entrepreneur à afficher.' }}</p>
+        }
+      }
+      @case ('ajouter') {
+        <form [formGroup]="form" (ngSubmit)="save()">
+          <div class="champs">
+            <label>Nom <input type="text" formControlName="name" /></label>
+            <label>CA au démarrage <input type="number" min="0" step="1" formControlName="depart" /></label>
+            <label>CA à mi-parcours <input type="number" min="0" step="1" formControlName="miParcours" /></label>
+            <label>CA en fin de parcours <input type="number" min="0" step="1" formControlName="finDeParcours" /></label>
+          </div>
+          @if (form.invalid && form.touched) {
+            <p class="invalide">Le nom est obligatoire et les montants doivent être des entiers positifs.</p>
+          }
+          <button type="submit" class="principal" [disabled]="saving()">
+            {{ editingId() === null ? 'Ajouter' : 'Enregistrer' }}
+          </button>
+          @if (editingId() !== null) {
+            <button type="button" (click)="closeForm()">Annuler</button>
+          }
+        </form>
+      }
+      @case ('liste') {
+        <div class="recherche">
+          <label>
+            Rechercher par nom
+            <input #champ type="search" [value]="recherche()" (input)="recherche.set(champ.value)" />
+          </label>
+          <span role="status">{{ filtres().length }} sur {{ entrepreneurs().length }}</span>
+        </div>
+        <div class="tableau">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Nom</th>
+                <th scope="col" class="nombre">Démarrage</th>
+                <th scope="col" class="nombre">Mi-parcours</th>
+                <th scope="col" class="nombre">Fin de parcours</th>
+                <th scope="col" class="nombre">Évolution</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (e of filtres(); track e.id) {
+                <tr>
+                  <td>{{ e.name }}</td>
+                  <td class="nombre">{{ (e.depart | number) ?? '—' }}</td>
+                  <td class="nombre">{{ (e.miParcours | number) ?? '—' }}</td>
+                  <td class="nombre">{{ (e.finDeParcours | number) ?? '—' }}</td>
+                  @if (e.depart === 0 && e.finDeParcours !== null) {
+                    <td class="nombre" [class.hausse]="e.finDeParcours > 0">
+                      {{ e.finDeParcours > 0 ? '+' : '' }}{{ e.finDeParcours | number }} TND
+                      <small>parti de 0</small>
+                    </td>
+                  } @else {
+                    <td class="nombre" [class.hausse]="(e.evolution ?? 0) > 0" [class.baisse]="(e.evolution ?? 0) < 0">
+                      {{ e.evolution === null ? '—' : (e.evolution | number: '1.0-2') + ' %' }}
+                    </td>
+                  }
+                  <td class="actions">
+                    <button type="button" [disabled]="saving()" (click)="edit(e)">Modifier</button>
+                    <button type="button" [disabled]="saving()" (click)="remove(e)">Supprimer</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6">{{ loading() ? 'Chargement…' : recherche().trim() ? 'Aucun entrepreneur ne correspond à cette recherche.' : 'Aucun entrepreneur à afficher.' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </main>
+</div>
