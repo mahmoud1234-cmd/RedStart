@@ -1,0 +1,138 @@
+table Entrepreneurs
+	lineageTag: 29642a2c-8bd5-58ca-b466-9b539652397f
+
+	measure 'CA de départ' =
+			CALCULATE(SUM(Entrepreneurs[Départ]), KEEPFILTERS(Entrepreneurs[Statut] <> "Incomplet"))
+		formatString: #,0" TND"
+		lineageTag: aefb3627-567f-59e1-8717-95fb0aa8f661
+
+	measure 'CA de fin' =
+			CALCULATE(SUM(Entrepreneurs[Fin]), KEEPFILTERS(Entrepreneurs[Statut] <> "Incomplet"))
+		formatString: #,0" TND"
+		lineageTag: 78e4d7e0-1961-547a-9f14-b84bd3f509c9
+
+	measure Gain =
+			[CA de fin] - [CA de départ]
+		formatString: +#,0;-#,0;0
+		lineageTag: 5eb92216-2d22-57f1-a361-c49cb7732ca3
+
+	measure 'Évolution' =
+			IF([CA de départ] > 0, DIVIDE([Gain], [CA de départ]))
+		formatString: +#,0.00 %;-#,0.00 %;0.00 %
+		lineageTag: 0285123c-9c5d-548b-bbcd-b9cb50ffff69
+
+	measure 'En hausse' =
+			VAR Total = COUNTROWS(Entrepreneurs) + 0
+			VAR Hausses = COUNTROWS(FILTER(Entrepreneurs, Entrepreneurs[Statut] = "En hausse")) + 0
+			RETURN
+				Hausses & " sur " & Total
+		lineageTag: eec5fe2f-c2aa-5244-bfa6-934f83606070
+
+	measure 'Meilleure progression' =
+			VAR Meilleur =
+				TOPN(1, FILTER(VALUES(Entrepreneurs[Entrepreneur]), [Gain] > 0), [Gain], DESC)
+			RETURN
+				IF(
+					ISEMPTY(Meilleur),
+					"—",
+					CONCATENATEX(Meilleur, Entrepreneurs[Entrepreneur] & " (+" & FORMAT([Gain], "#,0") & ")", ", ")
+				)
+		lineageTag: 93b1567d-4119-50d9-a963-815612cd7f8c
+
+	measure 'Couleur évolution' =
+			SWITCH(TRUE(), [Gain] > 0, "#008A17", [Gain] < 0, "#C62F30", "#666666")
+		isHidden
+		lineageTag: d13c15f7-44dd-56ce-a26b-1ec61b4e1ecc
+
+	column Id
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 1b63b0b6-167f-5387-85f9-3411d2c730c5
+		summarizeBy: none
+		sourceColumn: Id
+
+		annotation SummarizationSetBy = User
+
+	column Entrepreneur
+		dataType: string
+		lineageTag: 1649a326-5142-5385-953a-1c70bbe264a4
+		summarizeBy: none
+		sourceColumn: Entrepreneur
+
+		annotation SummarizationSetBy = User
+
+	column 'Départ'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 09486dd9-fea4-544a-a0c3-87a591701d54
+		summarizeBy: none
+		sourceColumn: Départ
+
+		annotation SummarizationSetBy = User
+
+	column 'Mi-parcours'
+		dataType: int64
+		formatString: #,0
+		lineageTag: fc6d7753-b187-5908-b659-450939193680
+		summarizeBy: none
+		sourceColumn: Mi-parcours
+
+		annotation SummarizationSetBy = User
+
+	column Fin
+		dataType: int64
+		formatString: #,0
+		lineageTag: 58c4bf42-8960-539b-8717-6c61f80120c3
+		summarizeBy: none
+		sourceColumn: Fin
+
+		annotation SummarizationSetBy = User
+
+	column Statut
+		dataType: string
+		lineageTag: 8536bb59-4fe1-5ba5-afd3-783db387025d
+		summarizeBy: none
+		sourceColumn: Statut
+
+		annotation SummarizationSetBy = User
+
+	column Tendance
+		dataType: string
+		lineageTag: 40347088-ff95-5c84-919f-9826f230a139
+		summarizeBy: none
+		sourceColumn: Tendance
+
+		annotation SummarizationSetBy = User
+
+	partition Entrepreneurs = m
+		mode: import
+		source =
+				let
+					Statut = Table.AddColumn(
+						SourceApi,
+						"Statut",
+						each
+							if [Départ] = null or [Fin] = null then
+								"Incomplet"
+							else if [Fin] > [Départ] then
+								"En hausse"
+							else if [Fin] < [Départ] then
+								"En baisse"
+							else
+								"Stable",
+						type text
+					),
+					Symboles = [#"En hausse" = "▲", #"En baisse" = "▼", Stable = "■", Incomplet = "○"],
+					Tendance = Table.AddColumn(
+						Statut,
+						"Tendance",
+						each Record.Field(Symboles, [Statut]) & " " & ([Entrepreneur] ?? "Sans nom"),
+						type text
+					)
+				in
+					Tendance
+
+	annotation PBI_ResultType = Table
+

@@ -6,6 +6,7 @@ Mini-application web qui enregistre le chiffre d'affaires (CA) d'entrepreneurs a
 | ------------------------ | ------------------------------ |
 | `mini-application-web-b` | Backend : API REST Spring Boot |
 | `mini-app-web`           | Frontend : application Angular |
+| `dashboard-power-bi`     | Tableau de bord Power BI       |
 
 ## Lancer le projet
 
@@ -68,6 +69,33 @@ La base est vide au premier démarrage. Les données suivantes peuvent être sai
 | E5           |    500 |         450 |    400 |
 | E6           |  1 000 |       1 500 | 15 000 |
 
+## Tableau de bord dans l'application
+
+> Tableau de bord réalisé avec l'aide de l'IA (Claude Code).
+
+Dans la section « Tableau de bord » de la barre latérale, il affiche la courbe de tous les entrepreneurs et le classement des gains en TND. Il se met à jour à chaque ajout, modification ou suppression. Un clic sur un nom masque ou affiche l'entrepreneur dans les deux graphiques ; les indicateurs du groupe ne changent pas.
+
+Les graphiques sont écrits en SVG et en CSS, sans bibliothèque supplémentaire (`src/app/dashboard`).
+
+## Tableau de bord Power BI
+
+> Tableau de bord réalisé avec l'aide de l'IA (Claude Code).
+
+Il lit les données de l'API et affiche, sur une seule page :
+
+- l'évolution du groupe, les totaux, le nombre d'entrepreneurs en hausse et le meilleur gain ;
+- une courbe unique avec tous les entrepreneurs, une couleur par personne et un symbole de tendance (▲ hausse, ▼ baisse, ■ stable, ○ montant manquant) ;
+- le classement des gains en TND, en vert pour une hausse et en rouge pour une baisse ;
+- un tableau détaillé et un filtre par entrepreneur.
+
+Pour l'ouvrir (Windows uniquement) :
+
+1. Installer [Power BI Desktop](https://www.microsoft.com/fr-fr/power-platform/products/power-bi/desktop) (gratuit).
+2. Démarrer le backend.
+3. Ouvrir `dashboard-power-bi/SuiviCA.pbip`, puis cliquer sur **Actualiser**. Si Power BI demande un mode d'accès, choisir **Anonyme**.
+
+Le fichier ne contient aucune donnée tant qu'il n'a pas été actualisé. L'adresse de l'API se change dans le paramètre `UrlApi` (**Transformer les données** > **Modifier les paramètres**).
+
 ## API
 
 | Méthode | URL                            | Action                                  |
@@ -107,7 +135,9 @@ Avec les données d'exemple, le CA du groupe passe de 5 700 à 23 100 TND, soit 
 - **Montants entiers** : les millimes ne sont pas gérés.
 - **Valeurs atypiques non signalées** : E6 passe de 1 500 à 15 000, ce qui peut être une erreur de saisie. Sans E6, l'évolution du groupe serait de +72,34 %.
 - **Pas de tests automatisés**.
-- **Pas de pagination ni de recherche** dans la liste.
+- **Pas de pagination** dans la liste, qui peut seulement être filtrée par nom.
+- **Couleurs du tableau de bord Angular** : 6 couleurs distinctes ; à partir du 7e entrepreneur, les courbes sont grises et s'identifient avec les filtres et l'infobulle.
+- **Tableau de bord Power BI non automatique** : il faut l'actualiser à la main, avec le backend démarré. Le montant de E6 écrase les autres courbes ; le filtre permet de l'exclure.
 - **Schéma géré par Hibernate** (`ddl-auto=update`) : pratique en développement, à remplacer par des migrations (Flyway ou Liquibase) en production.
 - **Proxy réservé au développement** : en production, il faut servir le frontend et l'API sous le même domaine ou configurer CORS.
 
@@ -119,3 +149,5 @@ Ce projet a été développé avec l'aide de Claude Code (Anthropic).
 - **généré avec l'IA** : calcul de l'évolution, .
 - **généré avec l'IA** : consommation de l'API (service, proxy), **généré avec l'IA** : logique du composant, `entrepreneur.component.html` et `entrepreneur.component.scss`.
 - **README** : générés avec l'IA.
+- **Tableau de bord Angular** : généré avec l'IA (`src/app/dashboard`).
+- **Tableau de bord Power BI** : généré avec l'IA (modèle de données, mesures et mise en page).

@@ -1,0 +1,65 @@
+table CA
+	lineageTag: 79764144-17c7-540d-805b-30d48ec63066
+
+	measure 'Chiffre d''affaires' =
+			SUM(CA[Montant])
+		formatString: #,0" TND"
+		lineageTag: ba1984b9-1e6b-5a7d-9e0f-d12f53b4cd5b
+
+	column Id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: dc8470ed-a1ad-5ecc-af41-bea02130ffb4
+		summarizeBy: none
+		sourceColumn: Id
+
+		annotation SummarizationSetBy = User
+
+	column 'Étape'
+		dataType: string
+		sortByColumn: Ordre
+		lineageTag: 3fba3a4e-5731-505e-b00b-d3dd12b16d2b
+		summarizeBy: none
+		sourceColumn: Étape
+
+		annotation SummarizationSetBy = User
+
+	column Montant
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: b6b845c7-8c16-5abe-9318-9c8d5b4a96e7
+		summarizeBy: none
+		sourceColumn: Montant
+
+		annotation SummarizationSetBy = User
+
+	column Ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f6cee61c-fcdd-5ee8-a7ab-335631c6a421
+		summarizeBy: none
+		sourceColumn: Ordre
+
+		annotation SummarizationSetBy = User
+
+	partition CA = m
+		mode: import
+		source =
+				let
+					Montants = Table.SelectColumns(SourceApi, {"Id", "Départ", "Mi-parcours", "Fin"}),
+					Depivotes = Table.UnpivotOtherColumns(Montants, {"Id"}, "Étape", "Montant"),
+					Ordre = Table.AddColumn(
+						Depivotes,
+						"Ordre",
+						each List.PositionOf({"Départ", "Mi-parcours", "Fin"}, [Étape]) + 1,
+						Int64.Type
+					),
+					Types = Table.TransformColumnTypes(Ordre, {{"Étape", type text}, {"Montant", Int64.Type}})
+				in
+					Types
+
+	annotation PBI_ResultType = Table
+

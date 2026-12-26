@@ -1,0 +1,27 @@
+expression UrlApi = "http://localhost:8080" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: cb2903ed-0e98-5afa-b727-3a4588838fc1
+
+	annotation PBI_ResultType = Text
+
+expression SourceApi =
+		let
+			Reponse = Json.Document(Web.Contents(UrlApi, [RelativePath = "api/entrepreneurs"])),
+			Lignes = Table.FromRecords(
+				Reponse,
+				type table [id = nullable number, name = nullable text, depart = nullable number, miParcours = nullable number, finDeParcours = nullable number],
+				MissingField.UseNull
+			),
+			Renommees = Table.RenameColumns(
+				Lignes,
+				{{"id", "Id"}, {"name", "Entrepreneur"}, {"depart", "Départ"}, {"miParcours", "Mi-parcours"}, {"finDeParcours", "Fin"}}
+			),
+			Typees = Table.TransformColumnTypes(
+				Renommees,
+				{{"Id", Int64.Type}, {"Entrepreneur", type text}, {"Départ", Int64.Type}, {"Mi-parcours", Int64.Type}, {"Fin", Int64.Type}}
+			)
+		in
+			Typees
+	lineageTag: 2ea61e9c-dda7-5ea8-b8dc-e32880f41cd8
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "SuiviCA"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "213017aa-f62c-5023-8b47-68dc951235fe"
+  }
+}

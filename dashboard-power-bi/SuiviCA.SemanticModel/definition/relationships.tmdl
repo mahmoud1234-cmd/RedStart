@@ -1,0 +1,4 @@
+relationship 22c1380b-7321-5673-9063-7f73c28b7e25
+	fromColumn: CA.Id
+	toColumn: Entrepreneurs.Id
+

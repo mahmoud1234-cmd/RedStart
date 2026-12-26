@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "SuiviCA"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "83da28d0-04fe-5bca-aa70-edf73c73c6d6"
+  }
+}
